@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>材料计算器</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .calculator-container {
+            background: #ffffff;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            width: 340px;
+        }
+
+        h2 {
+            font-size: 1.25rem;
+            margin-bottom: 16px;
+            text-align: center;
+            color: #2c3e50;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 6px;
+            color: #555;
+        }
+
+        select,
+        .display-screen {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #dcdfe6;
+            border-radius: 6px;
+            font-size: 1rem;
+            background-color: #fff;
+            color: #333;
+        }
+
+        select:focus {
+            border-color: #409eff;
+            outline: none;
+        }
+
+        .display-screen {
+            background-color: #f8f9fa;
+            min-height: 48px;
+            text-align: right;
+            font-size: 1.25rem;
+            font-family: monospace;
+            word-break: break-all;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 0 12px;
+            margin-bottom: 16px;
+            border-radius: 6px;
+            border: 1px solid #e4e7ed;
+        }
+
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .btn {
+            background-color: #f0f2f5;
+            border: 1px solid #dcdfe6;
+            border-radius: 6px;
+            padding: 14px 0;
+            font-size: 1.1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s;
+            user-select: none;
+        }
+
+        .btn:hover {
+            background-color: #e4e7ed;
+            border-color: #c0c4cc;
+        }
+
+        .btn:active {
+            background-color: #d8dce6;
+        }
+
+        .btn-operator {
+            background-color: #ecf5ff;
+            color: #409eff;
+            border-color: #b3d8ff;
+        }
+
+        .btn-operator:hover {
+            background-color: #409eff;
+            color: #fff;
+        }
+
+        .btn-clear {
+            background-color: #fef0f0;
+            color: #f56c6c;
+            border-color: #fbc4c4;
+        }
+
+        .btn-clear:hover {
+            background-color: #f56c6c;
+            color: #fff;
+        }
+
+        .btn-generate {
+            width: 100%;
+            background-color: #409eff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 12px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-generate:hover {
+            background-color: #66b1ff;
+        }
+
+        .results-section {
+            margin-top: 20px;
+            border-top: 1px solid #eee;
+            padding-top: 16px;
+        }
+
+        .result-item {
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            color: #606266;
+        }
+
+        .result-value {
+            font-weight: bold;
+            color: #303133;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="calculator-container">
+        <h2>材料计算器</h2>
+
+        <div class="form-group">
+            <label for="materialSelect">大米饭计算器：</label>
+            <select id="materialSelect">
+                <option value="stainless">不锈钢 (a = 1375)</option>
+                <option value="coated">涂层 (a = 560)</option>
+            </select>
+        </div>
+
+        <div class="display-screen" id="display">0</div>
+
+        <div class="keypad">
+            <button class="btn" onclick="appendChar('7')">7</button>
+            <button class="btn" onclick="appendChar('8')">8</button>
+            <button class="btn" onclick="appendChar('9')">9</button>
+            <button class="btn btn-clear" onclick="clearDisplay()">C</button>
+
+            <button class="btn" onclick="appendChar('4')">4</button>
+            <button class="btn" onclick="appendChar('5')">5</button>
+            <button class="btn" onclick="appendChar('6')">6</button>
+            <button class="btn btn-operator" onclick="appendChar('+')">+</button>
+
+            <button class="btn" onclick="appendChar('1')">1</button>
+            <button class="btn" onclick="appendChar('2')">2</button>
+            <button class="btn" onclick="appendChar('3')">3</button>
+            <button class="btn" style="visibility: hidden;">-</button> <!-- 占位保持布局 -->
+
+            <button class="btn" style="grid-column: span 2;" onclick="appendChar('0')">0</button>
+            <button class="btn" onclick="appendChar('.')">.</button>
+            <button class="btn btn-operator" onclick="backspace()">←</button>
+        </div>
+
+        <button class="btn-generate" onclick="calculate()">生成并计算</button>
+
+        <div class="results-section">
+            <div class="result-item">锅加粗粮重量: <span id="res0" class="result-value">-</span></div>
+            <div class="result-item">锅加粗粮和大米重量: <span id="res1" class="result-value">-</span></div>
+            <div class="result-item">锅加粗粮、大米和水重量: <span id="res2" class="result-value">-</span></div>
+        </div>
+    </div>
+
+    <script>
+        let displayValue = '0';
+
+        function updateDisplay() {
+            document.getElementById('display').innerText = displayValue;
+        }
+
+        function appendChar(char) {
+            if (displayValue === '0' && char !== '.') {
+                displayValue = char;
+            } else {
+                // 防止连续输入加号
+                if (char === '+' && displayValue.slice(-1) === '+') return;
+                displayValue += char;
+            }
+            updateDisplay();
+        }
+
+        function clearDisplay() {
+            displayValue = '0';
+            updateDisplay();
+            document.getElementById('res0').innerText = '-';
+            document.getElementById('res1').innerText = '-';
+            document.getElementById('res2').innerText = '-';
+        }
+
+        function backspace() {
+            if (displayValue.length > 1) {
+                displayValue = displayValue.slice(0, -1);
+            } else {
+                displayValue = '0';
+            }
+            updateDisplay();
+        }
+
+        function calculate() {
+            let sum = 0;
+            try {
+                // 清理末尾可能多余的加号
+                let expr = displayValue;
+                if (expr.slice(-1) === '+') {
+                    expr = expr.slice(0, -1);
+                }
+
+                // 计算加法算式：按 '+' 分割后求和
+                let parts = expr.split('+');
+                for (let part of parts) {
+                    let val = parseFloat(part);
+                    if (!isNaN(val)) {
+                        sum += val;
+                    }
+
+                }
+            } catch (e) {
+                alert('算式格式错误');
+                return;
+            }
+            //加一两做容错处理
+            sum = sum + 1;
+            // 获取选定的材质对应的 a 值
+            const material = document.getElementById('materialSelect').value;
+            const a = (material === 'stainless') ? 1375 : 560;
+            result0 = a + (sum * 18.7 * 0.25);
+            // 计算结果 1：和 * 18.7 + a
+            const result1 = sum * 18.7 + a;
+            // 计算结果 2：结果 1 * 2.72 + a  (根据用户描述：“然后用这个数字乘以2.72再加上a” 即指对上一步得到的数字进行运算)
+            const result2 = sum * 18.7 * 2.72 + a;
+
+            // 展示结果
+            document.getElementById('res0').innerText = result0.toFixed(2);
+            document.getElementById('res1').innerText = result1.toFixed(2);
+            document.getElementById('res2').innerText = result2.toFixed(2);
+        }
+    </script>
+
+</body>
+
+</html>
